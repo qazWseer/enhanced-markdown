@@ -692,6 +692,29 @@ pub fn generate_docs(input_dir: &Path, output_dir: &Path) -> Result<DocsReport, 
     )
 }
 
+/// Canonicalize the longest existing ancestor of `path` and re-append the
+/// rest. This resolves short 8.3 names (e.g. `RUNNER~1` on GitHub's Windows
+/// runners) that make a plain normalized path differ from the canonical one.
+fn canonicalize_fuzzy(path: &Path) -> PathBuf {
+    let abs = normalize_absolute(path);
+    let mut existing = abs.clone();
+    let mut suffix: Vec<std::ffi::OsString> = Vec::new();
+    while !existing.exists() {
+        match existing.file_name() {
+            Some(name) => {
+                suffix.push(name.to_os_string());
+                existing.pop();
+            }
+            None => break,
+        }
+    }
+    let mut out = existing.canonicalize().unwrap_or(existing);
+    for part in suffix.iter().rev() {
+        out.push(part);
+    }
+    out
+}
+
 /// Generate a documentation site from Markdown pages plus one page per tag.
 pub fn generate_docs_with_registry(
     input_dir: &Path,
@@ -708,7 +731,7 @@ pub fn generate_docs_with_registry(
     let input_canon = input_dir
         .canonicalize()
         .map_err(|e| format!("cannot resolve input folder: {}", e))?;
-    let output_abs = normalize_absolute(output_dir);
+    let output_abs = canonicalize_fuzzy(output_dir);
     // Windows canonical paths get a verbatim prefix (\\?\) that plain
     // normalized paths do not have, so compare by a cleaned string key.
     let comparable = |p: &Path| -> String {
