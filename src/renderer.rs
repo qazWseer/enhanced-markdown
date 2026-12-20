@@ -365,6 +365,89 @@ pub fn add_heading_ids(source: &str) -> String {
     prepared
 }
 
+/// Convert GitHub alert syntax (`> [!NOTE]` blockquotes) into `<callout>`
+/// components, so one source works both on GitHub (native alerts) and here.
+/// Line counts are preserved for diagnostics.
+fn convert_github_alerts(source: &str) -> String {
+    let mut out_lines: Vec<String> = Vec::new();
+    let mut fence: Option<(u8, usize)> = None;
+    let lines: Vec<&str> = source.lines().collect();
+    let mut i = 0usize;
+    while i < lines.len() {
+        let line = lines[i];
+        let trimmed = line.trim_start_matches(' ');
+        let first = trimmed.as_bytes().first().copied();
+        let run = first
+            .map(|c| trimmed.bytes().take_while(|b| *b == c).count())
+            .unwrap_or(0);
+        if fence.is_none() && (first == Some(b'`') || first == Some(b'~')) && run >= 3 {
+            fence = Some((first.unwrap(), run));
+            out_lines.push(line.to_string());
+            i += 1;
+            continue;
+        }
+        if fence.is_some() {
+            out_lines.push(line.to_string());
+            if run >= fence.unwrap().1 && first == Some(fence.unwrap().0) {
+                fence = None;
+            }
+            i += 1;
+            continue;
+        }
+
+        let alert = trimmed.strip_prefix('>').and_then(|rest| {
+            let rest = rest.strip_prefix(' ').unwrap_or(rest);
+            let inner = rest.strip_prefix("[!")?;
+            let close = inner.find(']')?;
+            let ty = &inner[..close];
+            let mapped = match ty.to_ascii_uppercase().as_str() {
+                "NOTE" => Some(("note", None)),
+                "TIP" => Some(("tip", None)),
+                "WARNING" => Some(("warning", None)),
+                "IMPORTANT" => Some(("important", None)),
+                "CAUTION" => Some(("danger", Some("Caution"))),
+                _ => None,
+            }?;
+            Some((mapped, inner[close + 1..].trim_start().to_string()))
+        });
+
+        if let Some(((ty, title), first_rest)) = alert {
+            let title_attr = title
+                .map(|t| format!(" title=\"{}\"", t))
+                .unwrap_or_default();
+            out_lines.push(format!(
+                "<callout type=\"{}\"{}>{}",
+                ty, title_attr, first_rest
+            ));
+            i += 1;
+            let mut last_was_opening = true;
+            while i < lines.len() {
+                let cont = lines[i].trim_start_matches(' ');
+                let Some(rest) = cont.strip_prefix('>') else {
+                    break;
+                };
+                let rest = rest.strip_prefix(' ').unwrap_or(rest);
+                out_lines.push(rest.to_string());
+                last_was_opening = false;
+                i += 1;
+            }
+            if let Some(last) = out_lines.last_mut() {
+                last.push_str("</callout>");
+            }
+            let _ = last_was_opening;
+            continue;
+        }
+
+        out_lines.push(line.to_string());
+        i += 1;
+    }
+    let mut prepared = out_lines.join("\n");
+    if source.ends_with('\n') {
+        prepared.push('\n');
+    }
+    prepared
+}
+
 fn prepare_toc_source(source: &str) -> String {
     if !source.to_lowercase().contains("<toc") {
         return source.to_string();
@@ -733,7 +816,8 @@ impl Engine {
     pub fn render(&self, source: &str) -> RenderResult {
         let frontmatter = parse_frontmatter(source);
         let body = &source[frontmatter.body_start..];
-        let prepared = prepare_toc_source(body);
+        let with_alerts = convert_github_alerts(body);
+        let prepared = prepare_toc_source(&with_alerts);
         let headings = collect_headings(&prepared);
 
         let mut variables = self.options.variables.clone();

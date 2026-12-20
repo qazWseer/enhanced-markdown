@@ -16,4 +16,9 @@ if (-not (Test-Path $emd)) { $emd = Join-Path $root "target\release\emd" }
 # One command does everything: pages, per-tag pages, navigation, search index.
 & $emd docs docs-src docs --clean
 if ($LASTEXITCODE -ne 0) { throw "emd docs failed" }
+$playground = Join-Path $root "playground.html"
+if (Test-Path $playground) {
+    Copy-Item $playground (Join-Path $root "docs\playground.html") -Force
+    Write-Host "copied playground.html into docs/"
+}
 Write-Host "documentation site ready: docs\index.html"

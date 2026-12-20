@@ -251,6 +251,22 @@ fn figure_and_icon_and_highlight() {
 }
 
 #[test]
+fn github_alerts_become_callouts() {
+    let src = "> [!NOTE]\n> Полезная **заметка**\n> вторая строка\n\n> [!CAUTION]\n> Осторожно.\n\n> Обычная цитата без маркера\n";
+    let r = render_default(src);
+    assert!(r.diagnostics.is_empty(), "{:?}\n{}", r.diagnostics, r.html);
+    assert!(r.html.contains("emd-callout--note"), "{}", r.html);
+    assert!(r.html.contains("<strong>заметка</strong>"), "{}", r.html);
+    assert!(r.html.contains("emd-callout--danger"), "{}", r.html);
+    assert!(r.html.contains("Caution"), "{}", r.html);
+    assert!(
+        r.html.contains("<blockquote>"),
+        "plain blockquote must stay:\n{}",
+        r.html
+    );
+}
+
+#[test]
 fn gfm_tables_and_tasklists_still_work() {
     let out = html("| A | B |\n|---|---|\n| 1 | 2 |\n\n- [x] done\n- [ ] todo\n");
     assert!(out.contains("<table>"), "{}", out);

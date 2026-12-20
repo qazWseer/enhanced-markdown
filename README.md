@@ -1,5 +1,15 @@
 # enhanced-markdown
 
+[![CI](https://github.com/qazWseer/enhanced-markdown/actions/workflows/ci.yml/badge.svg)](https://github.com/qazWseer/enhanced-markdown/actions/workflows/ci.yml)
+[![Документация](https://img.shields.io/badge/docs-online-brightgreen)](https://qazwseer.github.io/enhanced-markdown/)
+[![Playground](https://img.shields.io/badge/playground-%D0%B2%20%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%B5-blue)](https://qazwseer.github.io/enhanced-markdown/playground.html)
+[![Лицензия](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+![Enhanced Markdown — сайт документации](docs/readme-preview.png)
+
+> [!TIP]
+> **Живые примеры:** [документация с примерами всех тегов](https://qazwseer.github.io/enhanced-markdown/tags.html) и [playground в браузере](https://qazwseer.github.io/enhanced-markdown/playground.html) работают на GitHub Pages. Сам GitHub наши теги не запускает — он показывает этот README своим рендером, а настоящие `<callout>`, `<tabs>` и остальные живут на сайте и в приложении.
+
 Markdown-суперсет с расширяемыми самописными и встроенными элементами,
 недоступными в обычном Markdown. База — стандартный Markdown (CommonMark/GFM,
 парсер `pulldown-cmark`), новые элементы — тегоподобные компоненты поверх AST:
@@ -19,9 +29,10 @@ Markdown-суперсет с расширяемыми самописными и 
 Файл без расширений рендерится точно так же, как обычный Markdown;
 незарегистрированные теги (`<div>`, `<span>`) уходят в вывод как сырой HTML.
 
-Полная документация с живыми примерами всех элементов лежит в
-[`docs/index.html`](docs/index.html) (исходники — `docs-src/*.md`,
-пересборка — `scripts/build-docs.ps1`).
+Полная документация с живыми примерами всех элементов:
+<https://qazwseer.github.io/enhanced-markdown/> (на этом компьютере —
+`docs/index.html`; исходники — `docs-src/*.md`, пересборка —
+`scripts/build-docs.ps1`).
 
 ## Быстрый старт
 
