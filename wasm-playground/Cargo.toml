@@ -1,0 +1,22 @@
+[package]
+name = "emd-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly build of the enhanced-markdown core for the single-file browser playground."
+license = "MIT"
+
+# Separate workspace so the root package does not try to build this crate
+# for the host target.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+enhanced-markdown = { path = ".." }
+wasm-bindgen = "0.2"
+serde_json = "1"
+
+[profile.release]
+lto = true
+opt-level = "s"

@@ -1,0 +1,115 @@
+{
+  "name": "enhanced-markdown",
+  "displayName": "Enhanced Markdown",
+  "description": "Preview, snippets, syntax highlighting and diagnostics for enhanced-markdown (Markdown superset with custom tags).",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Other"],
+  "keywords": ["markdown", "enhanced-markdown", "md+", "preview"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:enhanced-markdown",
+    "onCommand:enhancedMarkdown.preview",
+    "onCommand:enhancedMarkdown.checkDocument"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "enhanced-markdown",
+        "aliases": ["Enhanced Markdown", "emd"],
+        "extensions": [".md", ".markdown"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "enhanced-markdown",
+        "scopeName": "text.enhanced-markdown",
+        "path": "./syntaxes/enhanced-markdown.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "enhanced-markdown",
+        "path": "./snippets/enhanced-markdown.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "enhancedMarkdown.preview",
+        "title": "Enhanced Markdown: Preview",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "enhancedMarkdown.checkDocument",
+        "title": "Enhanced Markdown: Check Document",
+        "icon": "$(check)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "enhancedMarkdown.preview",
+          "when": "editorLangId == enhanced-markdown",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "enhancedMarkdown.preview",
+          "when": "editorLangId == enhanced-markdown",
+          "group": "1_emd"
+        },
+        {
+          "command": "enhancedMarkdown.checkDocument",
+          "when": "editorLangId == enhanced-markdown",
+          "group": "1_emd"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "enhancedMarkdown.preview",
+        "key": "ctrl+alt+v",
+        "mac": "cmd+alt+v",
+        "when": "editorLangId == enhanced-markdown"
+      }
+    ],
+    "configuration": {
+      "title": "Enhanced Markdown",
+      "properties": {
+        "enhancedMarkdown.cliPath": {
+          "type": "string",
+          "default": "emd",
+          "description": "Path to the emd CLI binary (or 'emd' from PATH). If not found, the extension looks for target/release/emd in the workspace."
+        },
+        "enhancedMarkdown.withJs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include the progressive-enhancement script (mermaid/math/interactive tags) in previews."
+        },
+        "enhancedMarkdown.theme": {
+          "type": "string",
+          "enum": ["light", "dark", "sepia", "contrast"],
+          "default": "light",
+          "description": "Preview theme."
+        },
+        "enhancedMarkdown.strict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pass --strict in preview/check so errors are highlighted as problems."
+        },
+        "enhancedMarkdown.debounceMs": {
+          "type": "number",
+          "default": 350,
+          "minimum": 0,
+          "description": "Delay in milliseconds before updating the preview while typing."
+        }
+      }
+    }
+  }
+}

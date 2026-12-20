@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Core tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run core tests
+        run: cargo test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check ui/app.js
+          node --check assets/script.js
+          node --check vscode-extension/extension.js
+
+  docs:
+    name: Documentation generator smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build emd and generate docs to a temp folder
+        run: |
+          cargo build --release --bin emd
+          ./target/release/emd docs docs-src /tmp/site
+          test -f /tmp/site/index.html
+          test -f /tmp/site/tags/callout.html
+          test -f /tmp/site/tags/run.html
+          test -f /tmp/site/search-index.js
