@@ -67,8 +67,18 @@ function runCli(args, inputText) {
 function previewArgs() {
   const cfg = config();
   const args = ["convert", "-", "--standalone", "--title", "Enhanced Markdown"];
-  const theme = String(cfg.get("theme") || "light");
-  if (theme && theme !== "light") args.push("--theme", theme);
+  let theme = String(cfg.get("theme") || "auto");
+  if (theme === "auto") {
+    const kind = vscode.window.activeColorTheme.kind;
+    if (kind === vscode.ColorThemeKind.HighContrastLight || kind === vscode.ColorThemeKind.HighContrastDark) {
+      theme = "contrast";
+    } else if (kind === vscode.ColorThemeKind.Dark) {
+      theme = "dark";
+    } else {
+      theme = "light";
+    }
+  }
+  args.push("--theme", theme);
   if (cfg.get("withJs")) args.push("--with-js");
   if (cfg.get("strict")) args.push("--strict");
   return args;

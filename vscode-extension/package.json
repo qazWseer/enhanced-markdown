@@ -94,9 +94,9 @@
         },
         "enhancedMarkdown.theme": {
           "type": "string",
-          "enum": ["light", "dark", "sepia", "contrast"],
-          "default": "light",
-          "description": "Preview theme."
+          "enum": ["auto", "light", "dark", "sepia", "contrast"],
+          "default": "auto",
+          "description": "Preview theme. 'auto' follows the VS Code color theme."
         },
         "enhancedMarkdown.strict": {
           "type": "boolean",

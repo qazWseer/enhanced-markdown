@@ -78,7 +78,15 @@ function saveSettings() {
   try { localStorage.setItem("emd:settings:v2", JSON.stringify(settings)); } catch (e) {}
 }
 
+function applyThemeChrome() {
+  const theme = settings.theme || "light";
+  document.body.dataset.emdTheme = theme;
+  document.documentElement.style.colorScheme =
+    theme === "dark" || theme === "contrast" ? "dark" : "light";
+}
+
 function applySettings() {
+  applyThemeChrome();
   $("themeSelect").value = settings.theme || "light";
   $("fontSizeRange").value = settings.fontSize;
   $("fontSizeLabel").textContent = settings.fontSize;
@@ -1559,7 +1567,7 @@ $("zoomInButton").addEventListener("click", () => { settings.zoom = Math.min(200
 $("zoomOutButton").addEventListener("click", () => { settings.zoom = Math.max(50, (settings.zoom || 100) - 10); applyZoom(); saveSettings(); });
 
 // ------------------------------------------------------------------ settings controls
-$("themeSelect").addEventListener("change", () => { settings.theme = $("themeSelect").value; saveSettings(); renderNow(); });
+$("themeSelect").addEventListener("change", () => { settings.theme = $("themeSelect").value; saveSettings(); applyThemeChrome(); renderNow(); });
 $("fontSizeRange").addEventListener("input", () => {
   settings.fontSize = parseInt($("fontSizeRange").value, 10);
   $("fontSizeLabel").textContent = settings.fontSize;
