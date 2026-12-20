@@ -436,6 +436,7 @@ function updateLineNumbers() {
 function updateHighlight() {
   highlightCode.innerHTML = highlightSource(sourceInput.value) + "\n";
   syncEditorScroll();
+  updateStatusBar();
 }
 
 function syncEditorScroll() {
@@ -748,12 +749,51 @@ for (const id of ["fmTitle", "fmAuthor", "fmTags", "fmVars"]) {
 }
 
 // ------------------------------------------------------------------ rendering
+function pluralRu(n, forms) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return forms[0];
+  if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return forms[1];
+  return forms[2];
+}
+
+function updateStatusBar() {
+  const text = sourceInput.value;
+  const pos = sourceInput.selectionStart || 0;
+  const before = text.slice(0, pos);
+  const line = before.split("\n").length;
+  const col = before.length - before.lastIndexOf("\n");
+  const cursorEl = $("cursorPos");
+  if (cursorEl) cursorEl.textContent = `Строка ${line}, столбец ${col}`;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const wordsEl = $("wordCount");
+  if (wordsEl) wordsEl.textContent = `${words} ${pluralRu(words, ["слово", "слова", "слов"])}`;
+}
+
+const diagToggle = $("diagToggle");
+if (diagToggle) {
+  diagToggle.addEventListener("click", () => {
+    const panel = $("diagnosticsPanel");
+    panel.hidden = !panel.hidden;
+  });
+}
+
 function showDiagnostics(diagnostics) {
   diagnosticsList.replaceChildren();
   const errors = (diagnostics || []).filter((d) => d.level === "error").length;
   const warnings = (diagnostics || []).filter((d) => d.level !== "error").length;
   diagnosticsCount.textContent =
     diagnostics && diagnostics.length ? `(${errors} ошибок, ${warnings} предупреждений)` : "";
+  const toggle = $("diagToggle");
+  if (toggle) {
+    if (!diagnostics || !diagnostics.length) {
+      toggle.textContent = "✓ Без ошибок";
+    } else if (errors > 0) {
+      toggle.textContent = `✕ ${errors} ${pluralRu(errors, ["ошибка", "ошибки", "ошибок"])}${warnings ? ` · ${warnings} ${pluralRu(warnings, ["предупреждение", "предупреждения", "предупреждений"])}` : ""}`;
+    } else {
+      toggle.textContent = `⚠ ${warnings} ${pluralRu(warnings, ["предупреждение", "предупреждения", "предупреждений"])}`;
+    }
+  }
   if (!diagnostics || !diagnostics.length) {
     const li = document.createElement("li");
     li.className = "ok";
@@ -785,6 +825,7 @@ function gotoLineCol(line, col) {
   const lineHeight = (settings.fontSize || 14) * 1.55;
   sourceInput.scrollTop = Math.max(0, (line - 1) * lineHeight - lineHeight * 2);
   syncEditorScroll();
+  updateStatusBar();
 }
 
 let renderTimer = null;
@@ -851,6 +892,7 @@ function onEditorInput(event) {
   if (!doc) return;
   doc.text = sourceInput.value;
   doc.cursor = sourceInput.selectionStart || 0;
+  updateStatusBar();
   updateTabBar();
   if (!(event && event.isComposing)) {
     updateHighlight();
@@ -861,6 +903,9 @@ function onEditorInput(event) {
   scheduleAutosave();
 }
 sourceInput.addEventListener("input", onEditorInput);
+document.addEventListener("selectionchange", () => {
+  if (document.activeElement === sourceInput) updateStatusBar();
+});
 sourceInput.addEventListener("click", () => closeCompletion());
 sourceInput.addEventListener("blur", () => setTimeout(closeCompletion, 120));
 
