@@ -64,18 +64,18 @@ const DEFAULT_SETTINGS = {
   wrap: true,
   autosaveMs: 15000,
   js: false,
-  sidebarHidden: false,
+  sidebarHidden: true,
   editorPercent: 50,
   zoom: 100,
 };
 let settings = { ...DEFAULT_SETTINGS };
 try {
-  const raw = localStorage.getItem("emd:settings:v1");
+  const raw = localStorage.getItem("emd:settings:v2");
   if (raw) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
 } catch (e) { /* settings are optional */ }
 
 function saveSettings() {
-  try { localStorage.setItem("emd:settings:v1", JSON.stringify(settings)); } catch (e) {}
+  try { localStorage.setItem("emd:settings:v2", JSON.stringify(settings)); } catch (e) {}
 }
 
 function applySettings() {
@@ -1531,6 +1531,26 @@ $("sidebarToggle").addEventListener("click", () => {
   workspace.classList.toggle("sidebar-hidden", settings.sidebarHidden);
   saveSettings();
 });
+
+// Export dropdown menu (minimal top bar: one button opens the menu).
+(function initExportMenu() {
+  const btn = $("exportMenuButton");
+  const menu = $("exportMenu");
+  if (!btn || !menu) return;
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+  });
+  menu.addEventListener("click", (e) => {
+    if (e.target.closest("button")) menu.hidden = true;
+  });
+  document.addEventListener("click", (e) => {
+    if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") menu.hidden = true;
+  });
+})();
 $("previewFullButton").addEventListener("click", () => {
   layout.classList.toggle("preview-full");
   layout.classList.remove("editor-full");
